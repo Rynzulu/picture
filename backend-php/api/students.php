@@ -82,7 +82,9 @@ if ($method === 'POST') {
     
     $username = trim($input['username'] ?? '');
     $email = trim($input['email'] ?? '');
-    $password = $input['password'] ?? 'password123';
+    $campus_id = trim((string)($input['campus_id'] ?? ''));
+    $rawPassword = trim((string)($input['password'] ?? ''));
+    $password = $rawPassword !== '' ? $rawPassword : resolvePhpSchoolDefaultPassword($db, $campus_id);
     $first_name = trim($input['first_name'] ?? '');
     $last_name = trim($input['last_name'] ?? '');
     $gender = in_array($input['gender'] ?? '', ['Male', 'Female', 'Other'], true) ? $input['gender'] : 'Male';

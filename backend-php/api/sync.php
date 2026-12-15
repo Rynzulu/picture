@@ -1284,7 +1284,16 @@ if ($action === 'push' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                                              VALUES (:id, :un, :ph, :rl, :em, :cid, :priv)
                                              ON DUPLICATE KEY UPDATE username = VALUES(username), role = VALUES(role), email = VALUES(email), campus_id = VALUES(campus_id), privileges = VALUES(privileges)");
                 $validRoles = ['superadmin', 'admin', 'headteacher', 'deputy_headteacher', 'senior_teacher', 'teacher', 'student', 'parent'];
-                $defaultPassHash = null;
+                $defaultPassHashesByCampus = [];
+                $campusNameMap = [];
+                if (!empty($payload['campuses']) && is_array($payload['campuses'])) {
+                    foreach ($payload['campuses'] as $cpItem) {
+                        if (!empty($cpItem['campus_id']) && !empty($cpItem['name'])) {
+                            $campusNameMap[(string)$cpItem['campus_id']] = (string)$cpItem['name'];
+                        }
+                    }
+                }
+                $fallbackSchoolName = (string)($payload['system_info']['school_name'] ?? ($payload['campuses'][0]['name'] ?? 'RYN ACADEMY'));
 
                 foreach ($payload['users'] as $u) {
                     if (empty($u['username'])) continue;
@@ -1341,10 +1350,15 @@ if ($action === 'push' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                         } elseif ($rawPass !== '') {
                             $passHash = $rawPass;
                         } else {
-                            if ($defaultPassHash === null) {
-                                $defaultPassHash = password_hash('password123', PASSWORD_BCRYPT);
+                            if (!isset($defaultPassHashesByCampus[$cid])) {
+                                $defaultPlain = isset($campusNameMap[$cid])
+                                    ? getSchoolDefaultPassword($campusNameMap[$cid])
+                                    : ($cid !== '' && strtolower($cid) !== 'all'
+                                        ? resolvePhpSchoolDefaultPassword($db, $cid)
+                                        : getSchoolDefaultPassword($fallbackSchoolName));
+                                $defaultPassHashesByCampus[$cid] = password_hash($defaultPlain, PASSWORD_BCRYPT);
                             }
-                            $passHash = $defaultPassHash;
+                            $passHash = $defaultPassHashesByCampus[$cid];
                         }
                         try {
                             $uInsertStmt->execute([

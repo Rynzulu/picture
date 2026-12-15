@@ -339,3 +339,63 @@ function requireRoles(array $allowedRoles): array {
     }
     return $user;
 }
+
+function getSchoolInitialsFromName(?string $schoolName = null): string {
+    $rawName = trim((string)($schoolName ?: 'RYN ACADEMY'));
+    if ($rawName === '') {
+        $rawName = 'RYN ACADEMY';
+    }
+    $stopWords = ['OF', 'THE', 'AND', 'FOR', 'IN', 'AT'];
+    $cleaned = (string)preg_replace('/[^a-zA-Z0-9\s]/', ' ', $rawName);
+    $parts = preg_split('/\s+/', trim($cleaned)) ?: [];
+    $words = [];
+    foreach ($parts as $w) {
+        if ($w !== '' && !in_array(strtoupper($w), $stopWords, true)) {
+            $words[] = $w;
+        }
+    }
+    if (count($words) >= 2) {
+        $initials = '';
+        foreach ($words as $w) {
+            $initials .= strtoupper($w[0]);
+        }
+        return substr($initials, 0, 6);
+    }
+    if (count($words) === 1) {
+        $single = strtoupper((string)preg_replace('/[^a-zA-Z0-9]/', '', $words[0]));
+        return $single !== '' ? substr($single, 0, 4) : 'SCH';
+    }
+    return 'SCH';
+}
+
+function getSchoolDefaultPassword(?string $schoolName = null): string {
+    return getSchoolInitialsFromName($schoolName) . '123';
+}
+
+function resolvePhpSchoolDefaultPassword(PDO $db, ?string $campusId = null): string {
+    $cid = trim((string)($campusId ?? ''));
+    $schoolName = '';
+    try {
+        if ($cid !== '' && strtolower($cid) !== 'all') {
+            $stmt = $db->prepare('SELECT name FROM campuses WHERE campus_id = :cid LIMIT 1');
+            $stmt->execute([':cid' => $cid]);
+            $row = $stmt->fetch();
+            if ($row && !empty($row['name'])) {
+                $schoolName = (string)$row['name'];
+            }
+        }
+        if ($schoolName === '') {
+            $stmt = $db->query('SELECT name FROM campuses ORDER BY campus_id ASC LIMIT 1');
+            $row = $stmt ? $stmt->fetch() : false;
+            if ($row && !empty($row['name'])) {
+                $schoolName = (string)$row['name'];
+            }
+        }
+    } catch (Exception $e) {
+        // Fallback to primary school name when campuses table is unavailable
+    }
+    if ($schoolName === '') {
+        $schoolName = 'RYN ACADEMY';
+    }
+    return getSchoolDefaultPassword($schoolName);
+}

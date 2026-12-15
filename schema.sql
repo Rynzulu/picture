@@ -752,16 +752,16 @@ CREATE TABLE `school_state_snapshots` (
 -- ========================================================
 SET FOREIGN_KEY_CHECKS = 0;
 
--- 1. Default Superadmin & Institutional Staff Users (Default password: password123)
+-- 1. Default Superadmin & Institutional Staff Users (Default password: RA123 — RYN ACADEMY initials + 123)
 INSERT INTO `users` (`id`, `username`, `password_hash`, `role`, `email`, `campus_id`) VALUES
-(100, 'superadmin', '$2y$10$IrZyr1Yyw/orR8hBWEY2IusuJebm4xLfAfMYRcDtj3lTDgxyq7aSK', 'superadmin', 'superadmin@rynsms.edu', 'all'),
-(1, 'admin', '$2y$10$IrZyr1Yyw/orR8hBWEY2IusuJebm4xLfAfMYRcDtj3lTDgxyq7aSK', 'superadmin', 'admin@rynsms.edu', 'all'),
-(101, 'headteacher', '$2y$10$IrZyr1Yyw/orR8hBWEY2IusuJebm4xLfAfMYRcDtj3lTDgxyq7aSK', 'headteacher', 'headteacher@rynsms.edu', 'all'),
-(102, 'deputy', '$2y$10$IrZyr1Yyw/orR8hBWEY2IusuJebm4xLfAfMYRcDtj3lTDgxyq7aSK', 'deputy_headteacher', 'deputy.academic@rynsms.edu', 'all'),
-(103, 'senior_teacher', '$2y$10$IrZyr1Yyw/orR8hBWEY2IusuJebm4xLfAfMYRcDtj3lTDgxyq7aSK', 'senior_teacher', 'hod.science@rynsms.edu', 'all'),
-(2, 'teacher_lead', '$2y$10$IrZyr1Yyw/orR8hBWEY2IusuJebm4xLfAfMYRcDtj3lTDgxyq7aSK', 'teacher', 'teacher.lead@rynsms.edu', 'all'),
-(3, 'teacher', '$2y$10$IrZyr1Yyw/orR8hBWEY2IusuJebm4xLfAfMYRcDtj3lTDgxyq7aSK', 'teacher', 'faculty@rynsms.edu', 'all'),
-(4, 'ece_teacher', '$2y$10$IrZyr1Yyw/orR8hBWEY2IusuJebm4xLfAfMYRcDtj3lTDgxyq7aSK', 'teacher', 'ece@rynsms.edu', 'all')
+(100, 'superadmin', '$2y$10$Ga5vH/bArTCvw3OPTgMyx.pQ0KpO.Mx5t3j4EyGu8vWvVNFdVtHJe', 'superadmin', 'superadmin@rynsms.edu', 'all'),
+(1, 'admin', '$2y$10$Ga5vH/bArTCvw3OPTgMyx.pQ0KpO.Mx5t3j4EyGu8vWvVNFdVtHJe', 'superadmin', 'admin@rynsms.edu', 'all'),
+(101, 'headteacher', '$2y$10$Ga5vH/bArTCvw3OPTgMyx.pQ0KpO.Mx5t3j4EyGu8vWvVNFdVtHJe', 'headteacher', 'headteacher@rynsms.edu', 'all'),
+(102, 'deputy', '$2y$10$Ga5vH/bArTCvw3OPTgMyx.pQ0KpO.Mx5t3j4EyGu8vWvVNFdVtHJe', 'deputy_headteacher', 'deputy.academic@rynsms.edu', 'all'),
+(103, 'senior_teacher', '$2y$10$Ga5vH/bArTCvw3OPTgMyx.pQ0KpO.Mx5t3j4EyGu8vWvVNFdVtHJe', 'senior_teacher', 'hod.science@rynsms.edu', 'all'),
+(2, 'teacher_lead', '$2y$10$Ga5vH/bArTCvw3OPTgMyx.pQ0KpO.Mx5t3j4EyGu8vWvVNFdVtHJe', 'teacher', 'teacher.lead@rynsms.edu', 'all'),
+(3, 'teacher', '$2y$10$Ga5vH/bArTCvw3OPTgMyx.pQ0KpO.Mx5t3j4EyGu8vWvVNFdVtHJe', 'teacher', 'faculty@rynsms.edu', 'all'),
+(4, 'ece_teacher', '$2y$10$Ga5vH/bArTCvw3OPTgMyx.pQ0KpO.Mx5t3j4EyGu8vWvVNFdVtHJe', 'teacher', 'ece@rynsms.edu', 'all')
 ON DUPLICATE KEY UPDATE id=id;
 
 -- 2. Primary Campus Record

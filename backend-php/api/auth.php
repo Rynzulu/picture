@@ -193,7 +193,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'login') {
 
         $pwdChanged = !empty($privs['password_changed']);
         $firstAck = !empty($privs['first_login_acknowledged']);
-        $isDefaultPass = ($password === 'password123');
+        $expectedSchoolDefault = resolvePhpSchoolDefaultPassword($db, $user['campus_id'] ?? null);
+        $isDefaultPass = ($password === $expectedSchoolDefault);
         $isFirstLogin = (!$pwdChanged && !$firstAck) && ($isDefaultPass || (isset($privs['password_changed']) && $privs['password_changed'] === false));
 
         $user['password_changed'] = $pwdChanged;
@@ -958,7 +959,8 @@ if ($action === 'me') {
                 $firstAck = !empty($privs['first_login_acknowledged']);
                 $isFirstLogin = false;
                 if (!$pwdChanged && !$firstAck) {
-                    $isDefaultPass = $storedHash !== '' && password_verify('password123', $storedHash);
+                    $expectedSchoolDefault = resolvePhpSchoolDefaultPassword($db, $freshUser['campus_id'] ?? null);
+                    $isDefaultPass = $storedHash !== '' && password_verify($expectedSchoolDefault, $storedHash);
                     $isFirstLogin = $isDefaultPass || (isset($privs['password_changed']) && $privs['password_changed'] === false);
                 }
                 $freshUser['password_changed'] = $pwdChanged;
